@@ -1,14 +1,6 @@
 name: Build and Push Golden Images
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'nginx-unprivileged/**'
-      - 'node-nginx/**'
-      - 'python/**'
-      - 'java/**'
   workflow_dispatch:
     inputs:
       image:
@@ -22,8 +14,6 @@ on:
           - node-nginx
           - python
           - java
-  schedule:
-    - cron: '0 0 * * 0'
 
 jobs:
   build:
@@ -56,9 +46,8 @@ jobs:
       REGISTRY: ghcr.io
       IMAGE_PATH: ${{ matrix.path }}
       IMAGE_NAME: ci-tocd/citocd-golden-images/${{ matrix.image_name }}
-    # Skip jobs based on workflow_dispatch input
+    # Only run selected image or all
     if: |
-      github.event_name != 'workflow_dispatch' ||
       inputs.image == 'all' ||
       inputs.image == matrix.image
     steps:
