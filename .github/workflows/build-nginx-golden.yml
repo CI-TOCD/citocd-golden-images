@@ -19,7 +19,7 @@ jobs:
       contents: read
     env:
       REGISTRY: ghcr.io
-      IMAGE_NAME: ${{ github.repository }}/citocd-nginx
+      IMAGE_NAME: ci-tocd/citocd-golden-images/citocd-nginx
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
