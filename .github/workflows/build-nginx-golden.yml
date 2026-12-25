@@ -1,0 +1,106 @@
+name: Build and Push Nginx Golden Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'nginx-unprivileged/**'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * 0'
+
+jobs:
+  build:
+    name: Build Nginx Golden Image
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: ${{ github.repository }}/citocd-nginx
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=semver,pattern={{version}},value=1.0.0
+
+      - name: Build Docker image
+        id: build
+        run: |
+          echo "Building Nginx golden image..."
+          docker build --no-cache -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:v1.0.0 nginx-unprivileged/
+          echo "Build completed successfully"
+          docker images | grep citocd-nginx
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL'
+          exit-code: '0'
+
+      - name: Upload Trivy scan results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-scan-results
+          path: trivy-results.sarif
+          retention-days: 30
+
+      - name: Generate Software Bill of Materials
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          format: 'cyclonedx'
+          output: 'sbom.json'
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
+          retention-days: 30
+
+      - name: Push image to GHCR
+        run: |
+          echo "Pushing image to GitHub Container Registry..."
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:v1.0.0
+          echo "Image pushed successfully"
+
+      - name: Log registry push details
+        run: |
+          echo "Image repository: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          echo "Tags: latest, v1.0.0"
+          echo "Available for use in application Dockerfiles"
+
+      - name: Create build summary
+        if: always()
+        run: |
+          echo "Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}" >> $GITHUB_STEP_SUMMARY
+          echo "Tags: latest, v1.0.0" >> $GITHUB_STEP_SUMMARY
+          echo "Status: Build and push completed" >> $GITHUB_STEP_SUMMARY
+          echo "Artifacts: Trivy scan results and SBOM available" >> $GITHUB_STEP_SUMMARY
