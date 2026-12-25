@@ -34,20 +34,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest
-            type=semver,pattern={{version}},value=1.0.0
-
       - name: Build Docker image
         id: build
         run: |
           echo "Building Nginx golden image..."
-          docker build --no-cache -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:v1.0.0 nginx-unprivileged/
+          docker build --no-cache -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest nginx-unprivileged/
           echo "Build completed successfully"
           docker images | grep citocd-nginx
 
@@ -86,13 +77,12 @@ jobs:
         run: |
           echo "Pushing image to GitHub Container Registry..."
           docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:v1.0.0
           echo "Image pushed successfully"
 
       - name: Log registry push details
         run: |
           echo "Image repository: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
-          echo "Tags: latest, v1.0.0"
+          echo "Tag: latest"
           echo "Available for use in application Dockerfiles"
 
       - name: Create build summary
@@ -100,7 +90,6 @@ jobs:
         run: |
           echo "Build Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}" >> $GITHUB_STEP_SUMMARY
-          echo "Tags: latest, v1.0.0" >> $GITHUB_STEP_SUMMARY
+          echo "Image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest" >> $GITHUB_STEP_SUMMARY
           echo "Status: Build and push completed" >> $GITHUB_STEP_SUMMARY
           echo "Artifacts: Trivy scan results and SBOM available" >> $GITHUB_STEP_SUMMARY
