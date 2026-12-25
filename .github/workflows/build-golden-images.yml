@@ -85,20 +85,20 @@ jobs:
           PACKAGE_NAME="citocd-nginx"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get all package versions
-          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+          # Get only untagged package versions (those without tags)
+          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
             --header "Accept: application/vnd.github+json" \
-            --jq '.[].id' 2>/dev/null || echo "")
+            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
 
-          if [ -z "$VERSIONS" ]; then
-            echo "No versions found or API call failed"
+          if [ -z "$UNTAGGED" ]; then
+            echo "No untagged versions found"
           else
-            # Delete all versions (old and new untagged)
-            for VERSION_ID in $VERSIONS; do
-              echo "Deleting version: $VERSION_ID"
+            # Delete only untagged versions (keep 'latest' tag)
+            for VERSION_ID in $UNTAGGED; do
+              echo "Deleting untagged version: $VERSION_ID"
               gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
                 -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
             done
           fi
           echo "Cleanup completed"
@@ -189,20 +189,20 @@ jobs:
           PACKAGE_NAME="citocd-node-nginx"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get all package versions
-          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+          # Get only untagged package versions (those without tags)
+          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
             --header "Accept: application/vnd.github+json" \
-            --jq '.[].id' 2>/dev/null || echo "")
+            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
 
-          if [ -z "$VERSIONS" ]; then
-            echo "No versions found or API call failed"
+          if [ -z "$UNTAGGED" ]; then
+            echo "No untagged versions found"
           else
-            # Delete all versions (old and new untagged)
-            for VERSION_ID in $VERSIONS; do
-              echo "Deleting version: $VERSION_ID"
+            # Delete only untagged versions (keep 'latest' tag)
+            for VERSION_ID in $UNTAGGED; do
+              echo "Deleting untagged version: $VERSION_ID"
               gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
                 -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
             done
           fi
           echo "Cleanup completed"
@@ -293,20 +293,20 @@ jobs:
           PACKAGE_NAME="citocd-python"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get all package versions
-          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+          # Get only untagged package versions (those without tags)
+          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
             --header "Accept: application/vnd.github+json" \
-            --jq '.[].id' 2>/dev/null || echo "")
+            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
 
-          if [ -z "$VERSIONS" ]; then
-            echo "No versions found or API call failed"
+          if [ -z "$UNTAGGED" ]; then
+            echo "No untagged versions found"
           else
-            # Delete all versions (old and new untagged)
-            for VERSION_ID in $VERSIONS; do
-              echo "Deleting version: $VERSION_ID"
+            # Delete only untagged versions (keep 'latest' tag)
+            for VERSION_ID in $UNTAGGED; do
+              echo "Deleting untagged version: $VERSION_ID"
               gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
                 -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
             done
           fi
           echo "Cleanup completed"
@@ -397,20 +397,20 @@ jobs:
           PACKAGE_NAME="citocd-java"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get all package versions
-          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+          # Get only untagged package versions (those without tags)
+          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
             --header "Accept: application/vnd.github+json" \
-            --jq '.[].id' 2>/dev/null || echo "")
+            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
 
-          if [ -z "$VERSIONS" ]; then
-            echo "No versions found or API call failed"
+          if [ -z "$UNTAGGED" ]; then
+            echo "No untagged versions found"
           else
-            # Delete all versions (old and new untagged)
-            for VERSION_ID in $VERSIONS; do
-              echo "Deleting version: $VERSION_ID"
+            # Delete only untagged versions (keep 'latest' tag)
+            for VERSION_ID in $UNTAGGED; do
+              echo "Deleting untagged version: $VERSION_ID"
               gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
                 -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
             done
           fi
           echo "Cleanup completed"
