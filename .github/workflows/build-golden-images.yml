@@ -85,22 +85,24 @@ jobs:
           PACKAGE_NAME="citocd-nginx"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get only untagged package versions (those without tags)
-          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
-            --header "Accept: application/vnd.github+json" \
-            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
+          # Fetch all versions from API
+          VERSIONS_JSON=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions)
 
-          if [ -z "$UNTAGGED" ]; then
-            echo "No untagged versions found"
-          else
-            # Delete only untagged versions (keep 'latest' tag)
-            for VERSION_ID in $UNTAGGED; do
+          echo "Checking versions..."
+
+          # Parse and delete untagged versions using jq
+          echo "$VERSIONS_JSON" | jq -r '.[] | select(.tags == [] or .tags == null) | .id' | while read VERSION_ID; do
+            if [ ! -z "$VERSION_ID" ]; then
               echo "Deleting untagged version: $VERSION_ID"
-              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
-                -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
-            done
-          fi
+              curl -s -X DELETE \
+                -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                -H "Accept: application/vnd.github+json" \
+                https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                && echo "✓ Deleted: $VERSION_ID" || echo "✗ Failed: $VERSION_ID"
+            fi
+          done || echo "No untagged versions found"
           echo "Cleanup completed"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -189,22 +191,24 @@ jobs:
           PACKAGE_NAME="citocd-node-nginx"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get only untagged package versions (those without tags)
-          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
-            --header "Accept: application/vnd.github+json" \
-            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
+          # Fetch all versions from API
+          VERSIONS_JSON=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions)
 
-          if [ -z "$UNTAGGED" ]; then
-            echo "No untagged versions found"
-          else
-            # Delete only untagged versions (keep 'latest' tag)
-            for VERSION_ID in $UNTAGGED; do
+          echo "Checking versions..."
+
+          # Parse and delete untagged versions using jq
+          echo "$VERSIONS_JSON" | jq -r '.[] | select(.tags == [] or .tags == null) | .id' | while read VERSION_ID; do
+            if [ ! -z "$VERSION_ID" ]; then
               echo "Deleting untagged version: $VERSION_ID"
-              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
-                -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
-            done
-          fi
+              curl -s -X DELETE \
+                -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                -H "Accept: application/vnd.github+json" \
+                https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                && echo "✓ Deleted: $VERSION_ID" || echo "✗ Failed: $VERSION_ID"
+            fi
+          done || echo "No untagged versions found"
           echo "Cleanup completed"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -293,22 +297,24 @@ jobs:
           PACKAGE_NAME="citocd-python"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get only untagged package versions (those without tags)
-          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
-            --header "Accept: application/vnd.github+json" \
-            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
+          # Fetch all versions from API
+          VERSIONS_JSON=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions)
 
-          if [ -z "$UNTAGGED" ]; then
-            echo "No untagged versions found"
-          else
-            # Delete only untagged versions (keep 'latest' tag)
-            for VERSION_ID in $UNTAGGED; do
+          echo "Checking versions..."
+
+          # Parse and delete untagged versions using jq
+          echo "$VERSIONS_JSON" | jq -r '.[] | select(.tags == [] or .tags == null) | .id' | while read VERSION_ID; do
+            if [ ! -z "$VERSION_ID" ]; then
               echo "Deleting untagged version: $VERSION_ID"
-              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
-                -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
-            done
-          fi
+              curl -s -X DELETE \
+                -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                -H "Accept: application/vnd.github+json" \
+                https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                && echo "✓ Deleted: $VERSION_ID" || echo "✗ Failed: $VERSION_ID"
+            fi
+          done || echo "No untagged versions found"
           echo "Cleanup completed"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -397,22 +403,24 @@ jobs:
           PACKAGE_NAME="citocd-java"
           REPO="CI-TOCD/citocd-golden-images"
 
-          # Get only untagged package versions (those without tags)
-          UNTAGGED=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
-            --header "Accept: application/vnd.github+json" \
-            --jq '.[] | select(.tags | length == 0) | .id' 2>/dev/null || echo "")
+          # Fetch all versions from API
+          VERSIONS_JSON=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions)
 
-          if [ -z "$UNTAGGED" ]; then
-            echo "No untagged versions found"
-          else
-            # Delete only untagged versions (keep 'latest' tag)
-            for VERSION_ID in $UNTAGGED; do
+          echo "Checking versions..."
+
+          # Parse and delete untagged versions using jq
+          echo "$VERSIONS_JSON" | jq -r '.[] | select(.tags == [] or .tags == null) | .id' | while read VERSION_ID; do
+            if [ ! -z "$VERSION_ID" ]; then
               echo "Deleting untagged version: $VERSION_ID"
-              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
-                -X DELETE \
-                --header "Accept: application/vnd.github+json" 2>/dev/null && echo "Deleted: $VERSION_ID" || echo "Failed to delete: $VERSION_ID"
-            done
-          fi
+              curl -s -X DELETE \
+                -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                -H "Accept: application/vnd.github+json" \
+                https://api.github.com/repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                && echo "✓ Deleted: $VERSION_ID" || echo "✗ Failed: $VERSION_ID"
+            fi
+          done || echo "No untagged versions found"
           echo "Cleanup completed"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
