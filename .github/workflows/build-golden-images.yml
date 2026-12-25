@@ -79,6 +79,32 @@ jobs:
           path: sbom.json
           retention-days: 30
 
+      - name: Delete untagged images from GHCR
+        run: |
+          echo "Cleaning up untagged images..."
+          PACKAGE_NAME="citocd-nginx"
+          REPO="CI-TOCD/citocd-golden-images"
+
+          # Get all package versions
+          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+            --header "Accept: application/vnd.github+json" \
+            --jq '.[].id' 2>/dev/null || echo "")
+
+          if [ -z "$VERSIONS" ]; then
+            echo "No versions found or API call failed"
+          else
+            # Delete all versions (old and new untagged)
+            for VERSION_ID in $VERSIONS; do
+              echo "Deleting version: $VERSION_ID"
+              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                -X DELETE \
+                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+            done
+          fi
+          echo "Cleanup completed"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Push image to GHCR
         run: |
           echo "Pushing Nginx image to GitHub Container Registry..."
@@ -156,6 +182,32 @@ jobs:
           name: sbom-node-nginx
           path: sbom.json
           retention-days: 30
+
+      - name: Delete untagged images from GHCR
+        run: |
+          echo "Cleaning up untagged images..."
+          PACKAGE_NAME="citocd-node-nginx"
+          REPO="CI-TOCD/citocd-golden-images"
+
+          # Get all package versions
+          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+            --header "Accept: application/vnd.github+json" \
+            --jq '.[].id' 2>/dev/null || echo "")
+
+          if [ -z "$VERSIONS" ]; then
+            echo "No versions found or API call failed"
+          else
+            # Delete all versions (old and new untagged)
+            for VERSION_ID in $VERSIONS; do
+              echo "Deleting version: $VERSION_ID"
+              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                -X DELETE \
+                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+            done
+          fi
+          echo "Cleanup completed"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push image to GHCR
         run: |
@@ -235,6 +287,32 @@ jobs:
           path: sbom.json
           retention-days: 30
 
+      - name: Delete untagged images from GHCR
+        run: |
+          echo "Cleaning up untagged images..."
+          PACKAGE_NAME="citocd-python"
+          REPO="CI-TOCD/citocd-golden-images"
+
+          # Get all package versions
+          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+            --header "Accept: application/vnd.github+json" \
+            --jq '.[].id' 2>/dev/null || echo "")
+
+          if [ -z "$VERSIONS" ]; then
+            echo "No versions found or API call failed"
+          else
+            # Delete all versions (old and new untagged)
+            for VERSION_ID in $VERSIONS; do
+              echo "Deleting version: $VERSION_ID"
+              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                -X DELETE \
+                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+            done
+          fi
+          echo "Cleanup completed"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Push image to GHCR
         run: |
           echo "Pushing Python image to GitHub Container Registry..."
@@ -312,6 +390,32 @@ jobs:
           name: sbom-java
           path: sbom.json
           retention-days: 30
+
+      - name: Delete untagged images from GHCR
+        run: |
+          echo "Cleaning up untagged images..."
+          PACKAGE_NAME="citocd-java"
+          REPO="CI-TOCD/citocd-golden-images"
+
+          # Get all package versions
+          VERSIONS=$(gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions \
+            --header "Accept: application/vnd.github+json" \
+            --jq '.[].id' 2>/dev/null || echo "")
+
+          if [ -z "$VERSIONS" ]; then
+            echo "No versions found or API call failed"
+          else
+            # Delete all versions (old and new untagged)
+            for VERSION_ID in $VERSIONS; do
+              echo "Deleting version: $VERSION_ID"
+              gh api repos/$REPO/packages/container/$PACKAGE_NAME/versions/$VERSION_ID \
+                -X DELETE \
+                --header "Accept: application/vnd.github+json" 2>/dev/null || echo "Skipped: $VERSION_ID"
+            done
+          fi
+          echo "Cleanup completed"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push image to GHCR
         run: |
