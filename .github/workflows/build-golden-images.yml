@@ -1,4 +1,4 @@
-name: Build and Push Nginx Golden Image
+name: Build and Push Golden Images
 
 on:
   push:
@@ -6,20 +6,61 @@ on:
       - main
     paths:
       - 'nginx-unprivileged/**'
+      - 'node-nginx/**'
+      - 'python/**'
+      - 'java/**'
   workflow_dispatch:
+    inputs:
+      image:
+        description: 'Golden image to build'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - nginx
+          - node-nginx
+          - python
+          - java
   schedule:
     - cron: '0 0 * * 0'
 
 jobs:
   build:
-    name: Build Nginx Golden Image
+    name: Build Golden Image
     runs-on: ubuntu-latest
     permissions:
       packages: write
       contents: read
+    strategy:
+      matrix:
+        include:
+          - image: nginx
+            name: "Nginx Unprivileged"
+            path: nginx-unprivileged
+            image_name: citocd-nginx
+          - image: node-nginx
+            name: "Node.js + Nginx"
+            path: node-nginx
+            image_name: citocd-node-nginx
+          - image: python
+            name: "Python"
+            path: python
+            image_name: citocd-python
+          - image: java
+            name: "Java"
+            path: java
+            image_name: citocd-java
+      fail-fast: false
     env:
       REGISTRY: ghcr.io
-      IMAGE_NAME: ci-tocd/citocd-golden-images/citocd-nginx
+      IMAGE_PATH: ${{ matrix.path }}
+      IMAGE_NAME: ci-tocd/citocd-golden-images/${{ matrix.image_name }}
+    # Skip jobs based on workflow_dispatch input
+    if: |
+      github.event_name != 'workflow_dispatch' ||
+      inputs.image == 'all' ||
+      inputs.image == matrix.image
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,13 +75,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Docker image
+      - name: Build Docker image - ${{ matrix.name }}
         id: build
         run: |
-          echo "Building Nginx golden image..."
-          docker build --no-cache -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest nginx-unprivileged/
+          echo "Building ${{ matrix.name }} golden image..."
+          docker build --no-cache -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest ${{ env.IMAGE_PATH }}/
           echo "Build completed successfully"
-          docker images | grep citocd-nginx
+          docker images | grep ${{ matrix.image_name }}
 
       - name: Run Trivy vulnerability scan
         uses: aquasecurity/trivy-action@master
@@ -55,7 +96,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: trivy-scan-results
+          name: trivy-scan-results-${{ matrix.image }}
           path: trivy-results.sarif
           retention-days: 30
 
@@ -69,7 +110,7 @@ jobs:
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
         with:
-          name: sbom
+          name: sbom-${{ matrix.image }}
           path: sbom.json
           retention-days: 30
 
@@ -81,15 +122,21 @@ jobs:
 
       - name: Log registry push details
         run: |
-          echo "Image repository: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          echo "Image: ${{ matrix.name }}"
+          echo "Repository: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
           echo "Tag: latest"
           echo "Available for use in application Dockerfiles"
 
       - name: Create build summary
         if: always()
         run: |
-          echo "Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "Build Summary - ${{ matrix.name }} Golden Image" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest" >> $GITHUB_STEP_SUMMARY
           echo "Status: Build and push completed" >> $GITHUB_STEP_SUMMARY
           echo "Artifacts: Trivy scan results and SBOM available" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Build Info:**" >> $GITHUB_STEP_SUMMARY
+          echo "- Base Image Type: ${{ matrix.name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Build Path: ${{ env.IMAGE_PATH }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Registry: ${{ env.REGISTRY }}" >> $GITHUB_STEP_SUMMARY
