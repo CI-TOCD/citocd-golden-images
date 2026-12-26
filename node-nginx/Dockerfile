@@ -28,8 +28,6 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*
 
-USER nginx
-
 EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]
